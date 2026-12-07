@@ -22,6 +22,9 @@ services:
     networks:
       - media
 
+    labels:
+      - dev.dozzle.update=auto
+
 networks:
   media:
     external: true
