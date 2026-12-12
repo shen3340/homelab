@@ -1,0 +1,80 @@
+
+services:
+  broker:
+    image: docker.io/valkey/valkey:8-alpine
+    container_name: paperless-broker
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    networks: 
+      - internal
+
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    container_name: paperless
+    restart: unless-stopped
+    depends_on:
+      broker:
+        condition: service_healthy
+
+    ports:
+      - "127.0.0.1:5005:8000"
+
+    environment:
+      # General
+      PAPERLESS_URL: https://manuals.shen3340.com
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
+      PAPERLESS_TIME_ZONE: America/New_York
+      PAPERLESS_OCR_LANGUAGE: eng
+      PAPERLESS_ALLOWED_HOSTS: manuals.shen3340.com
+
+      # Synology permissions
+      USERMAP_UID: 1026
+      USERMAP_GID: 100
+
+      # PostgreSQL
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: postgres
+      PAPERLESS_DBPORT: 5432
+      PAPERLESS_DBNAME: paperless
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_DBPASS: ${PAPERLESS_DB_PASSWORD}
+
+      # Valkey
+      PAPERLESS_REDIS: redis://broker:6379
+
+      # DSM reverse proxy
+      PAPERLESS_USE_X_FORWARD_HOST: "true"
+      PAPERLESS_USE_X_FORWARD_PORT: "true"
+      PAPERLESS_PROXY_SSL_HEADER: '["HTTP_X_FORWARDED_PROTO", "https"]'
+
+      # Local AI through Ollama gateway
+      PAPERLESS_AI_ENABLED: "true"
+      PAPERLESS_AI_LLM_BACKEND: ollama
+      PAPERLESS_AI_LLM_ENDPOINT: http://ollama-gateway:11434
+      PAPERLESS_AI_LLM_MODEL: qwen3.5:4b
+      PAPERLESS_AI_LLM_EMBEDDING_BACKEND: ollama
+      PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT: http://ollama-gateway:11434
+      PAPERLESS_AI_LLM_EMBEDDING_MODEL: nomic-embed-text
+      PAPERLESS_AI_LLM_CONTEXT_SIZE: 8192
+      PAPERLESS_AI_LLM_REQUEST_TIMEOUT: 180
+
+    volumes:
+      - /volume1/docker/paperless/data:/usr/src/paperless/data
+      - /volume1/docker/paperless/media:/usr/src/paperless/media
+      - /volume1/docker/paperless/consume:/usr/src/paperless/consume
+      - /volume1/docker/paperless/export:/usr/src/paperless/export
+
+    networks:
+      - internal
+      - ai-net
+
+networks:
+  internal:
+    external: true
+
+  ai-net:
+    external: true
