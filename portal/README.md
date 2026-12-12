@@ -1,16 +1,19 @@
 # My Homelab Portal
 
-Custom React + FastAPI portal foundation for the Synology NAS.
+Custom React + FastAPI portal for the Synology NAS. Production uses FastAPI to
+serve both the built React application and API routes, following the deployment
+pattern used by Buck-IQ.
 
 ## Phase 1
 
 - React, TypeScript, Vite, Tailwind CSS, React Router
 - FastAPI backend with Pydantic
-- Nginx frontend serving the built SPA and proxying API requests
-- Docker Compose deployment as independent Portainer stack
+- Multi-stage Docker build compiles React and packages `dist/` with FastAPI
+- FastAPI serves static assets and React SPA routes
+- Docker Compose deployment as an independent Portainer stack
 - Backend health endpoint at `GET /api/health`
-- Public and private frontend listeners separated at Nginx
-- Backend has no published host port
+- One application container and one HTTP listener
+- Port 8000 is published only on NAS loopback as port 3010
 
 Catalog, Uptime Kuma integration, admin authentication, admin UI, split DNS,
 Cloudflare route changes, and webhook-dispatcher changes are deferred.
@@ -18,18 +21,22 @@ Cloudflare route changes, and webhook-dispatcher changes are deferred.
 ## Architecture
 
 ```text
-Cloudflare Tunnel -> portal-frontend:80 (public listener)
+Cloudflare Tunnel -> portal:8000 (Docker proxy network)
                          |
-                         +-> portal-backend:8000
+                         +-> FastAPI serves React + /api/*
 
-DSM reverse proxy -> 127.0.0.1:3010 -> portal-frontend:8080 (private listener)
-                                                   |
-                                                   +-> portal-backend:8000
+DSM reverse proxy -> 127.0.0.1:3010 -> portal:8000
 ```
 
-The frontend joins existing Docker networks `proxy` and `portal-private`.
-The backend joins `portal-private` and existing `internal`. The backend has
-no host-published port. The private listener is published only on NAS loopback.
+The portal joins existing Docker networks `proxy` and `internal`. The host
+port is bound to `127.0.0.1`, so it is reachable through NAS-local reverse
+proxying but is not published on the NAS LAN interfaces.
+
+Both ingress paths reach the same FastAPI listener. Network-level separation
+between public and private URL paths is therefore not provided by this
+single-listener design. Admin endpoints must enforce authentication and
+authorization, and the public ingress must be configured appropriately before
+admin functionality is deployed.
 
 ## Prerequisites
 
@@ -57,6 +64,8 @@ npm run dev
 ```
 
 Vite serves port 5173 and proxies `/api` to `http://127.0.0.1:8000`.
+For local development, build the frontend with `npm run build` to test
+FastAPI's production static-file serving.
 
 ## Portainer deployment
 
@@ -68,11 +77,11 @@ Create Git-backed stack named `portal`:
 
 Deploy after confirming external networks exist.
 
-Public Cloudflare origin, once configured: `http://portal-frontend:80`.
+Public Cloudflare origin: `http://portal:8000`.
 Private DSM reverse proxy target: `http://127.0.0.1:3010`.
 
-Do not expose port 3010 on all NAS interfaces. Existing Cloudflare ingress is
-not changed by this stack.
+The Cloudflare Tunnel container must share the existing `proxy` network with
+the portal. Existing Cloudflare ingress is not changed by this stack.
 
 ## Environment
 
@@ -93,14 +102,13 @@ OpenAPI and interactive docs are disabled.
 
 ## Security notes
 
-- Backend port 8000 is not published to host.
-- Frontend port 3010 binds only to 127.0.0.1.
-- Public Nginx listener on port 80 returns 404 for `/admin` and `/api/admin`.
-- Private Nginx listener on port 8080 is reachable through NAS loopback mapping.
-- No Docker socket, Portainer credentials, or Uptime Kuma credentials.
+- FastAPI port 8000 is published only as `127.0.0.1:3010` on the NAS host.
+- The portal is also reachable by containers on the existing `proxy` network.
+- Both public and private ingress paths reach the same FastAPI listener.
 - Admin authentication and backend authorization are not implemented yet.
-- Separate ingress is not sufficient by itself; admin endpoints must still verify
-  authenticated sessions in a later phase.
+- Do not add admin endpoints until authentication and authorization are enforced.
+- Do not treat a hidden frontend route or private DNS as authorization.
+- No Docker socket, Portainer credentials, or Uptime Kuma credentials.
 
 ## Verification
 
@@ -108,20 +116,20 @@ OpenAPI and interactive docs are disabled.
 curl http://127.0.0.1:3010/
 curl http://127.0.0.1:3010/api/health
 docker compose ps
-docker compose logs portal-backend
-docker compose logs portal-frontend
+docker compose logs portal
 ```
 
 Expected health response: `{"status":"healthy"}`.
 
-Check backend has no published ports and frontend port 3010 binds to loopback.
+Confirm the container has no published port other than the loopback-bound
+`127.0.0.1:3010:8000` mapping.
 
 ## Next phases
 
 1. Reconcile service inventory from Compose and Homepage.
 2. Add public-safe catalog schemas and endpoints.
 3. Integrate Uptime Kuma status page.
-4. Implement private admin authentication and authorization.
+4. Design public/private ingress and implement admin authentication and authorization.
 5. Build service management UI.
 6. Configure split-horizon DNS and independent ingress.
 7. Add portal deployment mapping to webhook dispatcher.
