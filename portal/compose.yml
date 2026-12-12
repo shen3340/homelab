@@ -1,17 +1,19 @@
 services:
-  portal-backend:
+  portal:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: portal-backend
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: portal
     restart: unless-stopped
     environment:
       PORTAL_ENV: ${PORTAL_ENV:-production}
       PORTAL_CONFIG_PATH: /app/config
     volumes:
       - ./config:/app/config:ro
+    ports:
+      - "127.0.0.1:3010:8000"
     networks:
-      - portal-private
+      - proxy
       - internal
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
@@ -20,32 +22,7 @@ services:
       retries: 3
       start_period: 10s
 
-  portal-frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: portal-frontend
-    restart: unless-stopped
-    depends_on:
-      portal-backend:
-        condition: service_healthy
-    ports:
-      - "127.0.0.1:3010:8080"
-    networks:
-      - portal-private
-      - proxy
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
-
 networks:
-  portal-private:
-    name: portal-private
-    driver: bridge
-    internal: true
   proxy:
     external: true
   internal:
