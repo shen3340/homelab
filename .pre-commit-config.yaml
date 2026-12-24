@@ -8,6 +8,7 @@ repos:
         additional_dependencies:
           - ruff==0.12.10
         types: [python]
+        files: ^(stacks|services)/
 
       - id: docker-hub-images-only
         name: Docker Hub images only
