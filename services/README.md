@@ -20,7 +20,7 @@ Webhook Dispatcher
 Portainer
 ```
 
-Dispatcher examines changed repository paths and determines which Docker stacks need to be redeployed.
+Dispatcher examines changed repository paths and determines which Docker stacks need to be redeployed. It keeps branch ownership separate: pushes to `homepage` can redeploy only the `homepage` stack when `app/` (or its root build manifests) change; pushes to `main` can redeploy stacks under `stacks/` and services under `services/`. A homepage feature branch push therefore cannot restart the Discord bot or other infrastructure stacks.
 
 For example:
 

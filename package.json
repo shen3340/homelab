@@ -1,0 +1,19 @@
+{
+  "name": "homelab",
+  "private": true,
+  "workspaces": ["app/frontend"],
+  "scripts": {
+    "dev": "npm run dev --workspace @homelab/frontend",
+    "build": "npm run build --workspace @homelab/frontend",
+    "typecheck": "npm run typecheck --workspace @homelab/frontend",
+    "lint": "npm exec -- biome lint app/frontend",
+    "format": "node scripts/review.mjs format --fix",
+    "review": "node scripts/review.mjs all --fix",
+    "review:ci": "node scripts/review.mjs all",
+    "review:frontend": "node scripts/review.mjs frontend --fix",
+    "review:backend": "node scripts/review.mjs backend --fix"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.0"
+  }
+}

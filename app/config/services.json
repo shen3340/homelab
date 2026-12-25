@@ -1,0 +1,349 @@
+{
+  "site": {
+    "name": "shen3340.com",
+    "tagline": "Personal projects, services, and infrastructure."
+  },
+  "services": {
+    "public": {},
+    "private": {
+      "AI": [
+        {
+          "id": "bookstack-rag",
+          "name": "BookStack RAG",
+          "description": "Document retrieval and AI-assisted search services.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "ollama-gateway",
+          "name": "Ollama Gateway",
+          "description": "Gateway for local Ollama model requests.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "openwakeword",
+          "name": "OpenWakeWord",
+          "description": "Wake-word detection service.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "piper",
+          "name": "Piper",
+          "description": "Local text-to-speech service.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "qdrant",
+          "name": "Qdrant",
+          "description": "Vector database for semantic search.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/qdrant.png",
+          "url": "https://knowledge.shen3340.com/dashboard",
+          "monitor_id": null
+        },
+        {
+          "id": "rag-mcp",
+          "name": "RAG MCP",
+          "description": "Model Context Protocol server for BookStack RAG.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "rag-webhook",
+          "name": "RAG Webhook",
+          "description": "Webhook service for BookStack RAG.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "whisper",
+          "name": "Whisper",
+          "description": "Local speech-to-text service.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        }
+      ],
+      "Documentation and productivity": [
+        {
+          "id": "bookstack",
+          "name": "BookStack",
+          "description": "Self-hosted documentation and knowledge base.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/bookstack.png",
+          "url": "https://docs.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "bookstack-db",
+          "name": "BookStack Database",
+          "description": "Database for BookStack.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "vikunja",
+          "name": "Vikunja",
+          "description": "Tasks, projects, and personal planning.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vikunja.png",
+          "url": "https://tasks.shen3340.com",
+          "monitor_id": null
+        }
+      ],
+      "Files, images, videos": [
+        {
+          "id": "paperless",
+          "name": "Paperless-ngx",
+          "description": "Document archive and OCR search.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/paperless-ngx.png",
+          "url": "https://manuals.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "paperless-broker",
+          "name": "Paperless Broker",
+          "description": "Message broker/cache for Paperless-ngx.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        }
+      ],
+      "Home": [
+        {
+          "id": "homeassistant",
+          "name": "Home Assistant",
+          "description": "Home automation and device control.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/home-assistant.png",
+          "url": "https://home.shen3340.com",
+          "monitor_id": null
+        }
+      ],
+      "Media": [
+        {
+          "id": "aurral",
+          "name": "Aurral",
+          "description": "Self-hosted music streaming.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/aurral.png",
+          "url": "https://aurral.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "dispatcharr",
+          "name": "Dispatcharr",
+          "description": "Live TV and stream management.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/dispatcharr.png",
+          "url": "https://dispatcharr.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "flaresolverr",
+          "name": "FlareSolverr",
+          "description": "Proxy service used to resolve anti-bot challenges.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "jellyfin",
+          "name": "Jellyfin",
+          "description": "Movies, television, and personal media library.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/jellyfin.png",
+          "url": "https://media.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "lidarr",
+          "name": "Lidarr",
+          "description": "Music library automation.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/lidarr.png",
+          "url": "https://lidarr.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "prowlarr",
+          "name": "Prowlarr",
+          "description": "Indexer management for media automation.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prowlarr.png",
+          "url": "https://prowlarr.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "radarr",
+          "name": "Radarr",
+          "description": "Movie library automation.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/radarr.png",
+          "url": "https://radarr.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "qbittorrent",
+          "name": "qBittorrent",
+          "description": "Torrent client.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "seerr",
+          "name": "Seerr",
+          "description": "Discover and request movies and television.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/seerr.png",
+          "url": "https://seerr.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "sonarr",
+          "name": "Sonarr",
+          "description": "Television library automation.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/sonarr.png",
+          "url": "https://sonarr.shen3340.com",
+          "monitor_id": null
+        }
+      ],
+      "Monitoring": [
+        {
+          "id": "cloudflared",
+          "name": "Cloudflared",
+          "description": "Cloudflare Tunnel connector.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "dozzle",
+          "name": "Dozzle",
+          "description": "Live Docker container logs.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/dozzle.png",
+          "url": "https://dozzle.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "portainer",
+          "name": "Portainer",
+          "description": "Docker environment and stack management.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/portainer.png",
+          "url": "https:portainer.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "uptime-kuma",
+          "name": "Uptime Kuma",
+          "description": "Service availability and uptime monitoring.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/uptime-kuma.png",
+          "url": "https://kuma.shen3340.com",
+          "monitor_id": null
+        },
+        {
+          "id": "webhook-dispatcher",
+          "name": "Webhook Dispatcher",
+          "description": "Routes GitHub changes to Portainer deployments.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        }
+      ],
+      "Security": [
+        {
+          "id": "vaultwarden",
+          "name": "Vaultwarden",
+          "description": "Self-hosted password manager server.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vaultwarden.png",
+          "url": "https://passwords.shen3340.com",
+          "monitor_id": null
+        }
+      ],
+      "Unknown": [
+        {
+          "id": "cfbr-app",
+          "name": "CFBR App",
+          "description": "College Football Risk application backend.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "cfbr-discord-worker",
+          "name": "CFBR Discord Worker",
+          "description": "Discord background worker for College Football Risk.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "cfbr-pgadmin",
+          "name": "CFBR pgAdmin",
+          "description": "Database administration interface for CFBR.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "cfbr-postgres",
+          "name": "CFBR PostgreSQL",
+          "description": "PostgreSQL database for College Football Risk.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "discord-bot",
+          "name": "Discord Bot",
+          "description": "Homelab Discord integrations and automation.",
+          "logo_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/discord.png",
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "github-mcp-personal",
+          "name": "GitHub MCP Personal",
+          "description": "GitHub MCP server for personal repositories.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "github-mcp-work",
+          "name": "GitHub MCP Work",
+          "description": "GitHub MCP server for work repositories.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+        {
+          "id": "nfc-music",
+          "name": "NFC Music",
+          "description": "NFC-triggered music automation service.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+
+        {
+          "id": "pgadmin",
+          "name": "pgAdmin",
+          "description": "PostgreSQL administration interface.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        },
+
+        {
+          "id": "postgres",
+          "name": "PostgreSQL",
+          "description": "PostgreSQL database container.",
+          "logo_url": null,
+          "url": "",
+          "monitor_id": null
+        }
+      ]
+    }
+  }
+}
