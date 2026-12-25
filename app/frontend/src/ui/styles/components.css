@@ -1,0 +1,12 @@
+.ui-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 650; transition: background .15s, border-color .15s, color .15s; }
+.ui-button-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+.ui-button-primary:hover { filter: brightness(.94); }
+.ui-button-secondary { background: var(--surface); color: var(--foreground); }
+.ui-button-secondary:hover { border-color: var(--accent); }
+.ui-button-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.ui-button-ghost:hover { background: var(--surface); color: var(--foreground); }
+.ui-card { min-width: 0; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); box-shadow: var(--card-shadow); }
+.ui-input { width: 100%; min-height: 42px; padding: 0 13px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--foreground); font-size: 13px; }
+.ui-badge { display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .4px; }
+.ui-badge-success { border-color: color-mix(in srgb, var(--success) 35%, var(--border)); color: var(--success); }
+.ui-badge-danger { border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); color: var(--danger); }

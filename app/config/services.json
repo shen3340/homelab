@@ -1,0 +1,261 @@
+{
+  "site": {
+    "name": "shen3340.com",
+    "tagline": "Personal projects, services, and infrastructure."
+  },
+  "services": [
+    {
+      "id": "jellyfin",
+      "name": "Jellyfin",
+      "description": "Movies, television, and personal media library.",
+      "category": "Media",
+      "icon": "clapperboard",
+      "docs_url": "https://jellyfin.org/docs/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "seerr",
+      "name": "Seerr",
+      "description": "Discover and request movies and television.",
+      "category": "Media",
+      "icon": "film",
+      "docs_url": "https://docs.seerr.dev/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "radarr",
+      "name": "Radarr",
+      "description": "Movie library automation.",
+      "category": "Media",
+      "icon": "film",
+      "docs_url": "https://wiki.servarr.com/radarr",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "sonarr",
+      "name": "Sonarr",
+      "description": "Television library automation.",
+      "category": "Media",
+      "icon": "tv",
+      "docs_url": "https://wiki.servarr.com/sonarr",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "lidarr",
+      "name": "Lidarr",
+      "description": "Music library automation.",
+      "category": "Media",
+      "icon": "music",
+      "docs_url": "https://wiki.servarr.com/lidarr",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "prowlarr",
+      "name": "Prowlarr",
+      "description": "Indexer management for media automation.",
+      "category": "Media",
+      "icon": "search",
+      "docs_url": "https://wiki.servarr.com/prowlarr",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "dispatcharr",
+      "name": "Dispatcharr",
+      "description": "Live TV and stream management.",
+      "category": "Media",
+      "icon": "radio",
+      "docs_url": "https://github.com/Dispatcharr/Dispatcharr",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "aurral",
+      "name": "Aurral",
+      "description": "Self-hosted music streaming.",
+      "category": "Media",
+      "icon": "headphones",
+      "docs_url": "https://github.com/lklynet/aurral",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "homeassistant",
+      "name": "Home Assistant",
+      "description": "Home automation and device control.",
+      "category": "Home",
+      "icon": "house",
+      "docs_url": "https://www.home-assistant.io/docs/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "uptime-kuma",
+      "name": "Uptime Kuma",
+      "description": "Service availability and uptime monitoring.",
+      "category": "Monitoring",
+      "icon": "activity",
+      "docs_url": "https://github.com/louislam/uptime-kuma",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "dozzle",
+      "name": "Dozzle",
+      "description": "Live Docker container logs.",
+      "category": "Infrastructure",
+      "icon": "terminal",
+      "docs_url": "https://dozzle.dev/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "portainer",
+      "name": "Portainer",
+      "description": "Docker environment and stack management.",
+      "category": "Infrastructure",
+      "icon": "container",
+      "docs_url": "https://docs.portainer.io/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "bookstack",
+      "name": "BookStack",
+      "description": "Self-hosted documentation and knowledge base.",
+      "category": "Productivity",
+      "icon": "book-open",
+      "docs_url": "https://www.bookstackapp.com/docs/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "paperless",
+      "name": "Paperless-ngx",
+      "description": "Document archive and OCR search.",
+      "category": "Productivity",
+      "icon": "file-text",
+      "docs_url": "https://docs.paperless-ngx.com/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "vikunja",
+      "name": "Vikunja",
+      "description": "Tasks, projects, and personal planning.",
+      "category": "Productivity",
+      "icon": "list-checks",
+      "docs_url": "https://vikunja.io/docs/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "vaultwarden",
+      "name": "Vaultwarden",
+      "description": "Self-hosted password manager server.",
+      "category": "Security",
+      "icon": "lock",
+      "docs_url": "https://github.com/dani-garcia/vaultwarden",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "open-webui",
+      "name": "Open WebUI",
+      "description": "Web interface for local AI models.",
+      "category": "AI",
+      "icon": "bot",
+      "docs_url": "https://docs.openwebui.com/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "description": "Local model runtime and inference API.",
+      "category": "AI",
+      "icon": "brain",
+      "docs_url": "https://ollama.com/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "qdrant",
+      "name": "Qdrant",
+      "description": "Vector database for semantic search.",
+      "category": "AI",
+      "icon": "database",
+      "docs_url": "https://qdrant.tech/documentation/",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "lastglance",
+      "name": "LastGlance",
+      "description": "Media availability notifications.",
+      "category": "Automation",
+      "icon": "bell",
+      "docs_url": "",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "discord-bot",
+      "name": "Discord Bot",
+      "description": "Homelab Discord integrations and automation.",
+      "category": "Automation",
+      "icon": "message-circle",
+      "docs_url": "",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "webhook-dispatcher",
+      "name": "Webhook Dispatcher",
+      "description": "Routes GitHub changes to Portainer deployments.",
+      "category": "Infrastructure",
+      "icon": "workflow",
+      "docs_url": "",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    },
+    {
+      "id": "bookstack-rag",
+      "name": "BookStack RAG",
+      "description": "Document retrieval and AI-assisted search services.",
+      "category": "AI",
+      "icon": "brain-circuit",
+      "docs_url": "",
+      "visible": true,
+      "url": "",
+      "monitor_id": null
+    }
+  ]
+}

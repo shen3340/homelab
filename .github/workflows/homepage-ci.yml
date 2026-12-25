@@ -1,0 +1,45 @@
+name: Homepage CI
+
+on:
+  push:
+    branches: [homepage]
+    paths:
+      - "app/**"
+      - "package.json"
+      - "package-lock.json"
+      - "biome.json"
+      - "scripts/review.mjs"
+      - ".github/workflows/homepage-ci.yml"
+  pull_request:
+    branches: [homepage]
+    paths:
+      - "app/**"
+      - "package.json"
+      - "package-lock.json"
+      - "biome.json"
+      - "scripts/review.mjs"
+      - ".github/workflows/homepage-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+      - run: npm ci
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: uv sync --project app/backend --extra dev --locked
+      - run: npm run review:ci
+      - run: docker build -f app/Dockerfile .

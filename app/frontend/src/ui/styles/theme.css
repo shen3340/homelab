@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light;
+  --background: #f7f8fa;
+  --foreground: #18212b;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --border: #dfe4ea;
+  --muted: #647184;
+  --accent: #287d91;
+  --success: #16845b;
+  --danger: #c24141;
+  --header-background: rgb(255 255 255 / 88%);
+  --card-shadow: 0 1px 2px rgb(20 32 48 / 4%), 0 8px 24px rgb(20 32 48 / 4%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #10151d;
+  --foreground: #e8edf4;
+  --surface: #171f2a;
+  --surface-raised: #1c2633;
+  --border: #2a3645;
+  --muted: #94a1b2;
+  --accent: #79c7d0;
+  --success: #65c99d;
+  --danger: #ef8585;
+  --header-background: rgb(16 21 29 / 88%);
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 18%), 0 10px 28px rgb(0 0 0 / 14%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+}

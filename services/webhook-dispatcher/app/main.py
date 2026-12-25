@@ -20,6 +20,11 @@ from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 GITHUB_WEBHOOK_SECRET = os.environ["GITHUB_WEBHOOK_SECRET"]
 GITHUB_REPOSITORY = os.getenv("GITHUB_REPOSITORY", "shen3340/homelab")
 GITHUB_BRANCH = os.getenv("GITHUB_BRANCH", "refs/heads/main")
+GITHUB_BRANCHES = {
+    branch.strip()
+    for branch in os.getenv("GITHUB_BRANCHES", GITHUB_BRANCH).split(",")
+    if branch.strip()
+}
 
 PORTAINER_URL = os.environ["PORTAINER_URL"].rstrip("/")
 PORTAINER_API_KEY = os.environ["PORTAINER_API_KEY"]
@@ -108,33 +113,34 @@ def extract_changed_paths(payload: dict[str, Any]) -> set[str]:
     return paths
 
 
-def get_affected_stacks(paths: set[str]) -> set[str]:
+def get_affected_stacks(paths: set[str], ref: str) -> set[str]:
     """
-    Convert repository paths into Portainer stack names.
+    Map changed paths to stacks according to the branch that owns them.
 
-    Supported layouts:
-        stacks/<stack-name>/...
-        services/<service-name>/...
-
-    Examples:
-        stacks/jellyfin/compose.yml
-        -> jellyfin
-
-        services/ollama-gateway/compose.yml
-        -> ollama-gateway
+    The homepage stack tracks the homepage branch. Existing infrastructure
+    stacks continue tracking main, so homepage feature work must never trigger
+    redeploys of unrelated stacks such as the Discord bot.
     """
 
     stacks: set[str] = set()
+
+    if ref == "refs/heads/homepage":
+        if any(
+            path.startswith("app/") or path in {"package.json", ".dockerignore"}
+            for path in paths
+        ):
+            stacks.add("homepage")
+        return stacks
+
+    if ref != "refs/heads/main":
+        return stacks
 
     managed_roots = {"stacks", "services"}
 
     for path in paths:
         parts = path.split("/")
 
-        if len(parts) < 2:
-            continue
-
-        if parts[0] not in managed_roots:
+        if len(parts) < 2 or parts[0] not in managed_roots:
             continue
 
         stack_name = parts[1].strip()
@@ -542,11 +548,12 @@ async def github_webhook(
 
     ref = payload.get("ref")
 
-    if ref != GITHUB_BRANCH:
+    if ref not in GITHUB_BRANCHES:
         logger.info(
-            "Ignoring non-target branch delivery=%s ref=%s",
+            "Ignoring non-target branch delivery=%s ref=%s allowed=%s",
             delivery_id,
             ref,
+            sorted(GITHUB_BRANCHES),
         )
 
         return {
@@ -567,7 +574,7 @@ async def github_webhook(
         sorted(changed_paths),
     )
 
-    affected_stacks = get_affected_stacks(changed_paths)
+    affected_stacks = get_affected_stacks(changed_paths, ref)
 
     if not affected_stacks:
         logger.info(

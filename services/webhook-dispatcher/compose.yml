@@ -13,6 +13,7 @@ services:
 
       GITHUB_REPOSITORY: shen3340/homelab
       GITHUB_BRANCH: refs/heads/main
+      GITHUB_BRANCHES: refs/heads/main,refs/heads/homepage
 
       PORTAINER_URL: https://portainer:9443
       PORTAINER_API_KEY: ${PORTAINER_API_KEY}
