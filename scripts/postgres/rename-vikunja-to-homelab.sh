@@ -105,13 +105,18 @@ BEGIN
     FROM pg_class c
     JOIN pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')
+      AND (c.relkind <> 'S' OR NOT EXISTS (
+        SELECT 1 FROM pg_depend owned
+        WHERE owned.classid='pg_class'::regclass AND owned.objid=c.oid
+          AND owned.refclassid='pg_class'::regclass AND owned.deptype IN ('a','i')
+      ))
       AND NOT EXISTS (
         SELECT 1 FROM pg_depend d
         JOIN pg_extension e ON e.oid=d.refobjid
         WHERE d.classid='pg_class'::regclass AND d.objid=c.oid
           AND d.refclassid='pg_extension'::regclass AND d.deptype='e'
       )
-    ORDER BY CASE c.relkind WHEN 'S' THEN 1 ELSE 2 END
+    ORDER BY CASE c.relkind WHEN 'S' THEN 3 ELSE 1 END
   LOOP
     stmt := CASE obj.relkind
       WHEN 'r' THEN format('ALTER TABLE public.%I SET SCHEMA vikunja',obj.relname)
@@ -161,7 +166,7 @@ ORDER BY 1,2,3;
 SQL
 
 log "Drop temporary migration role"
-psql_admin -c "DROP ROLE $ADMIN_ROLE;"
+docker exec "$CONTAINER" psql -X -v ON_ERROR_STOP=1 -U "$TARGET_ROLE" -d postgres -c "DROP ROLE $ADMIN_ROLE;"
 
 cat <<EOF
 
