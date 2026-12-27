@@ -53,19 +53,35 @@ Sync query must be restricted to enabled sender addresses. Do not scan the entir
 - Digest is sent to configured recipient using Gmail API.
 - Include active promotions, newly added promotions, promo codes, and expiration dates.
 - Highlight promotions expiring within 48 hours.
-- Record every attempt in `promotions.digest_runs`; do not mark sent until Gmail confirms success.
+- Record every attempt in digest run history; do not mark sent until Gmail confirms success.
 
-## Data model
+## Shared PostgreSQL database decision
 
-All tables live in schema `promotions` inside shared database `homelab`. Do not create a dedicated PostgreSQL database or container.
+Use existing `nfc_music` database as the source database. Rename it to `homelab` and rename existing owner role `nfc_music` to `homelab`; do not create a parallel empty database.
 
-Migration: `app/backend/migrations/001_promotions_schema.sql`.
+Repository evidence:
+- `stacks/nfc-music/compose.yml` currently configures `DATABASE_HOST=postgres`, `DATABASE_NAME=nfc_music`, `DATABASE_USER=nfc_music`, and `NFC_MUSIC_DATABASE_PASSWORD`.
+- `stacks/postgres/compose.yml` currently initializes its container with `POSTGRES_DB=vikunja`, `POSTGRES_USER=vikunja`, and `VIKUNJA_DATABASE_PASSWORD`. Those container initialization variables do not rename an already-initialized cluster and are not proof of the current live database/role inventory.
+- PostgreSQL database and role renames are maintenance operations. Inventory actual DBs, roles, ownership, grants, extensions, schemas, sequences, and active connections before execution.
+- Update NFC Music's runtime DB name/user configuration in the same controlled deployment window. Do not change passwords or publish secrets as part of a source-code edit.
+- Keep the existing PostgreSQL data volume. Do not recreate the container with a fresh volume or assume changing POSTGRES_DB/POSTGRES_USER changes an existing cluster.
+- Take and verify a restorable backup before renaming anything. Stop all writers, terminate remaining sessions, perform the rename, update app configuration, restart, and verify NFC Music before proceeding with other features.
+- The current PostgreSQL Compose file and actual live cluster must be reconciled before changing its initialization environment. Do not overwrite its existing Vikunja initialization settings without checking whether Vikunja still depends on them.
 
-- `senders`: manually maintained sender allowlist.
-- `messages`: Gmail message identity, processing state, and retention state.
-- `promotions`: normalized promotion details tied to one source message.
-- `digest_runs`: manual digest send history.
-- `settings`: provider/account and feature settings; never store OAuth secrets here in plaintext.
+### Table naming
+
+All tables in the shared database should have a feature prefix. For existing NFC Music tables and all new tables, use `nfc_music_` as the SQL identifier prefix. PostgreSQL identifiers cannot contain an unquoted hyphen; using `nfc-music_` would require quoting every reference in SQL, ORM mappings, migrations, and admin tooling.
+
+The new Promotions Tracker tables use:
+- `nfc_music_promotions_senders`
+- `nfc_music_promotions_messages`
+- `nfc_music_promotions_promotions`
+- `nfc_music_promotions_digest_runs`
+- `nfc_music_promotions_settings`
+
+Existing NFC Music tables must be inventoried from the live database before renaming. Do not guess table names from application code or rename tables blindly: inspect foreign keys, views, triggers, functions, sequences, indexes, and migration history. PostgreSQL updates many dependencies on table rename, but sequence names, constraint names, index names, and application SQL may still need deliberate naming updates. Preserve data and dependencies.
+
+Migration: `app/backend/migrations/001_promotions_schema.sql`. Apply only after shared DB rename is complete. It creates prefixed tables in `public`, not a separate schema.
 
 ## Application integration
 
@@ -78,21 +94,19 @@ Migration: `app/backend/migrations/001_promotions_schema.sql`.
 
 ## Deployment prerequisites
 
-The current `stacks/postgres/compose.yml` initializes a `vikunja` database/user. It does not establish the shared `homelab` database or a Promotions Tracker DB role. Before deploying this migration:
-
-1. Confirm the shared `homelab` database exists on the existing PostgreSQL server.
-2. Create a dedicated least-privilege DB role for this app (schema usage + table DML; migration role can create/alter objects).
-3. Grant that role access only to schema `promotions`.
-4. Apply migration using an administrative/migration connection.
-5. Configure app DB URL, Gmail OAuth client credentials, token storage path, and digest recipient as server-side secrets.
-6. Configure Gmail OAuth consent and authorize the intended Gmail account.
-7. Keep retention disabled until read/sync/digest behavior has been verified.
-
-Do not modify the existing PostgreSQL container's initial database/user to add this feature. Existing stacks may depend on its current initialization settings.
+1. Inventory live PostgreSQL databases, roles, table names, grants, active connections, and all app connection strings.
+2. Take a verified backup of the existing `nfc_music` database and retain it until full app verification.
+3. Plan a maintenance window; stop NFC Music and all other writers using the database.
+4. Rename database and owner role to `homelab`; update NFC Music connection configuration to the new names.
+5. Restart NFC Music and verify existing data and functionality before applying new migrations.
+6. Apply `001_promotions_schema.sql` to `homelab`.
+7. Configure Gmail OAuth client credentials, secure server-side token storage, and digest recipient.
+8. Configure Gmail OAuth consent and authorize intended Gmail account.
+9. Keep retention disabled until read/sync/digest behavior has been verified.
 
 ## Implementation sequence
 
-1. Provision DB role/schema and apply migration.
+1. Complete PostgreSQL inventory and controlled database/role rename.
 2. Add backend settings, DB connection, sender CRUD, and schema validation.
 3. Add Gmail OAuth callback/credential persistence and sender-filtered sync.
 4. Add message parsing and promotion review endpoints.
