@@ -72,6 +72,24 @@ The schema name is a PostgreSQL namespace, not a textual prefix added to every t
 
 ### Vikunja migration
 
+A guarded migration script is available at `scripts/postgres/rename-vikunja-to-homelab.sh` on the `promotions-tracker` branch.
+
+Run its read-only inventory first:
+
+```bash
+chmod +x scripts/postgres/rename-vikunja-to-homelab.sh
+./scripts/postgres/rename-vikunja-to-homelab.sh --check
+```
+
+After testing against a restored backup, stopping Vikunja and all other database writers, and confirming the deployed Vikunja version supports a custom schema, execute with a temporary migration-admin password:
+
+```bash
+MIGRATION_ADMIN_PASSWORD='use-a-unique-temporary-password' \
+  ./scripts/postgres/rename-vikunja-to-homelab.sh --execute
+```
+
+The script creates a globals dump and custom-format database dump inside the PostgreSQL container's mounted data directory. It moves non-extension tables, views, materialized views, foreign tables, standalone sequences, functions, and procedures into `vikunja`; table-owned sequences move with their tables. It deliberately leaves custom types, aggregates, and extension-owned objects for manual review. It does not update Compose or Vikunja application settings, and it does not configure a schema search path.
+
 The current `stacks/postgres/compose.yml` initializes a new cluster with `POSTGRES_DB=vikunja` and `POSTGRES_USER=vikunja`. These variables only initialize an empty data directory; editing them does not rename objects in an existing PostgreSQL cluster.
 
 Before moving existing Vikunja tables:
