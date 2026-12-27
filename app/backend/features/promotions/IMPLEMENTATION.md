@@ -53,35 +53,44 @@ Sync query must be restricted to enabled sender addresses. Do not scan the entir
 - Digest is sent to configured recipient using Gmail API.
 - Include active promotions, newly added promotions, promo codes, and expiration dates.
 - Highlight promotions expiring within 48 hours.
-- Record every attempt in digest run history; do not mark sent until Gmail confirms success.
+- Record every attempt in `promotions.digest_runs`; do not mark sent until Gmail confirms success.
 
-## Shared PostgreSQL database decision
+## Shared PostgreSQL architecture
 
-Use existing `nfc_music` database as the source database. Rename it to `homelab` and rename existing owner role `nfc_music` to `homelab`; do not create a parallel empty database.
+Use existing PostgreSQL instance and existing Vikunja database as source. Rename existing database `vikunja` to `homelab`; rename existing owner role `vikunja` to `homelab`. Do not create a new database or PostgreSQL container.
 
-Repository evidence:
-- `stacks/nfc-music/compose.yml` currently configures `DATABASE_HOST=postgres`, `DATABASE_NAME=nfc_music`, `DATABASE_USER=nfc_music`, and `NFC_MUSIC_DATABASE_PASSWORD`.
-- `stacks/postgres/compose.yml` currently initializes its container with `POSTGRES_DB=vikunja`, `POSTGRES_USER=vikunja`, and `VIKUNJA_DATABASE_PASSWORD`. Those container initialization variables do not rename an already-initialized cluster and are not proof of the current live database/role inventory.
-- PostgreSQL database and role renames are maintenance operations. Inventory actual DBs, roles, ownership, grants, extensions, schemas, sequences, and active connections before execution.
-- Update NFC Music's runtime DB name/user configuration in the same controlled deployment window. Do not change passwords or publish secrets as part of a source-code edit.
-- Keep the existing PostgreSQL data volume. Do not recreate the container with a fresh volume or assume changing POSTGRES_DB/POSTGRES_USER changes an existing cluster.
-- Take and verify a restorable backup before renaming anything. Stop all writers, terminate remaining sessions, perform the rename, update app configuration, restart, and verify NFC Music before proceeding with other features.
-- The current PostgreSQL Compose file and actual live cluster must be reconciled before changing its initialization environment. Do not overwrite its existing Vikunja initialization settings without checking whether Vikunja still depends on them.
+Target layout:
 
-### Table naming
+- Database: `homelab`
+- Shared DB owner/login role: `homelab` (subject to confirming current role ownership and dependencies)
+- Vikunja tables: schema `vikunja`, e.g. `vikunja.tasks`, `vikunja.projects`
+- NFC Music tables: schema `nfc_music`
+- Promotions Tracker tables: schema `promotions`
+- Future feature tables: one schema per feature
 
-All tables in the shared database should have a feature prefix. For existing NFC Music tables and all new tables, use `nfc_music_` as the SQL identifier prefix. PostgreSQL identifiers cannot contain an unquoted hyphen; using `nfc-music_` would require quoting every reference in SQL, ORM mappings, migrations, and admin tooling.
+The schema name is a PostgreSQL namespace, not a textual prefix added to every table name. Prefer `vikunja.tasks` over a table named `vikunja_tasks`. Keep table names native to each application.
 
-The new Promotions Tracker tables use:
-- `nfc_music_promotions_senders`
-- `nfc_music_promotions_messages`
-- `nfc_music_promotions_promotions`
-- `nfc_music_promotions_digest_runs`
-- `nfc_music_promotions_settings`
+### Vikunja migration
 
-Existing NFC Music tables must be inventoried from the live database before renaming. Do not guess table names from application code or rename tables blindly: inspect foreign keys, views, triggers, functions, sequences, indexes, and migration history. PostgreSQL updates many dependencies on table rename, but sequence names, constraint names, index names, and application SQL may still need deliberate naming updates. Preserve data and dependencies.
+The current `stacks/postgres/compose.yml` initializes a new cluster with `POSTGRES_DB=vikunja` and `POSTGRES_USER=vikunja`. These variables only initialize an empty data directory; editing them does not rename objects in an existing PostgreSQL cluster.
 
-Migration: `app/backend/migrations/001_promotions_schema.sql`. Apply only after shared DB rename is complete. It creates prefixed tables in `public`, not a separate schema.
+Before moving existing Vikunja tables:
+1. Confirm actual live databases, roles, owners, grants, extensions, schemas, tables, sequences, views, functions, types, and active connections.
+2. Take a verified, restorable backup.
+3. Stop Vikunja and every other writer.
+4. Rename database and owner role in a controlled maintenance window. PostgreSQL database rename requires connecting to a different database; role rename requires checking ownership, grants, memberships, and dependencies.
+5. Create schema `vikunja`, transfer ownership appropriately, then move Vikunja objects from `public` into `vikunja`. Do not assume table names or move objects belonging to extensions.
+6. Configure Vikunja's PostgreSQL search path/schema behavior to use `vikunja`. Verify compatibility with the exact deployed Vikunja version before changing its connection configuration; its migration system may assume `public`.
+7. Update Compose environment values for future cluster initialization to `homelab` / `homelab`, while preserving the existing volume. Do not recreate or initialize a fresh data directory.
+8. Start Vikunja and verify reads, writes, migrations, background jobs, and backups before proceeding.
+
+Do not blindly run a dynamic "move every public table" script. Inventory objects first, because PostgreSQL extensions and unrelated application objects may also reside in `public`. Preserve foreign keys, sequences, views, triggers, functions, grants, and migration history. Test the full procedure on a restored backup before production.
+
+### Other feature schemas
+
+NFC Music currently has a separate `nfc_music` database configuration. Its migration into `homelab` is a separate step: inventory its tables and dependencies, move them into schema `nfc_music`, update its DB name/schema/search_path and role grants, then validate the app. Do not conflate this with the Vikunja database rename.
+
+Promotions Tracker migration creates schema `promotions` and native table names inside it. Apply only after the shared database is ready.
 
 ## Application integration
 
@@ -94,23 +103,23 @@ Migration: `app/backend/migrations/001_promotions_schema.sql`. Apply only after 
 
 ## Deployment prerequisites
 
-1. Inventory live PostgreSQL databases, roles, table names, grants, active connections, and all app connection strings.
-2. Take a verified backup of the existing `nfc_music` database and retain it until full app verification.
-3. Plan a maintenance window; stop NFC Music and all other writers using the database.
-4. Rename database and owner role to `homelab`; update NFC Music connection configuration to the new names.
-5. Restart NFC Music and verify existing data and functionality before applying new migrations.
-6. Apply `001_promotions_schema.sql` to `homelab`.
-7. Configure Gmail OAuth client credentials, secure server-side token storage, and digest recipient.
-8. Configure Gmail OAuth consent and authorize intended Gmail account.
-9. Keep retention disabled until read/sync/digest behavior has been verified.
+1. Inventory and back up existing Vikunja PostgreSQL database and role.
+2. Test database/role rename and schema move against restored backup.
+3. Schedule maintenance, stop writers, perform rename and move objects into `vikunja`.
+4. Update Vikunja configuration and validate it before migrating other apps.
+5. Migrate NFC Music into `nfc_music` schema as a separately verified operation.
+6. Apply `app/backend/migrations/001_promotions_schema.sql` to database `homelab`.
+7. Configure Promotions Tracker DB access, Gmail OAuth credentials, secure server-side token storage, and digest recipient.
+8. Keep Gmail retention disabled until sync and digest behavior are verified.
 
 ## Implementation sequence
 
-1. Complete PostgreSQL inventory and controlled database/role rename.
-2. Add backend settings, DB connection, sender CRUD, and schema validation.
-3. Add Gmail OAuth callback/credential persistence and sender-filtered sync.
-4. Add message parsing and promotion review endpoints.
-5. Add manual digest generation/send and run history.
-6. Add retention dry-run/report, then opt-in Trash operation.
-7. Add private React page with sender management, promotions review, and manual digest action.
-8. Add tests for sender isolation, duplicate messages, failed processing, digest idempotency, and retention safety.
+1. Complete PostgreSQL inventory and maintenance migration plan.
+2. Provision schema-specific permissions and configure app DB connections/search paths.
+3. Add backend DB connection and sender CRUD.
+4. Add Gmail OAuth callback/credential persistence and sender-filtered sync.
+5. Add message parsing and promotion review endpoints.
+6. Add manual digest generation/send and run history.
+7. Add retention dry-run/report, then opt-in Trash operation.
+8. Add private React page with sender management, promotions review, and manual digest action.
+9. Add tests for sender isolation, duplicate messages, failed processing, digest idempotency, and retention safety.
